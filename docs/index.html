@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توصيات الأسهم الأمريكية اليومية</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--bd:#e4e7ec;--g:#067647;--r:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8b95a5;--bd:#262c36;--g:#47cd89;--r:#f97066}}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--tx);padding:16px}
+main{max-width:1000px;margin:auto}
+h1{font-size:1.4rem;margin:.2em 0}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:16px}
+section{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:16px}
+h2{font-size:1.1rem;margin:.2em 0 .6em}
+.buy h2{color:var(--g)}.sell h2{color:var(--r)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap}
+td.why{white-space:normal;min-width:180px}
+th{color:var(--mut);font-weight:600}
+.sym{font-weight:700;direction:ltr;unicode-bidi:embed}
+.warn{color:var(--mut);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>توصيات الأسهم الأمريكية اليومية (1$ – 100$)</h1>
+<div class="sub" id="meta">جاري التحميل…</div>
+<section class="buy"><h2>أسهم للشراء</h2><div class="wrap"><table id="buy"></table></div></section>
+<section class="sell"><h2>أسهم للبيع / التجنّب</h2><div class="wrap"><table id="sell"></table></div></section>
+<p class="warn">تحليل فني آلي للأغراض المعلوماتية فقط، وليس نصيحة مالية ولا يضمن أرباحًا. التزم دائمًا بوقف الخسارة وإدارة المخاطر. تأكد من توفر السهم في سهم كابيتال قبل الشراء.</p>
+</main>
+<script>
+const head="<tr><th>السهم</th><th>السعر</th><th>منطقة الشراء</th><th>وقف الخسارة</th><th>الهدف</th><th>RSI</th><th>السبب</th></tr>";
+function fill(id,rows){
+  const t=document.getElementById(id);
+  if(!rows.length){t.innerHTML="<tr><td>لا توجد توصيات اليوم</td></tr>";return;}
+  t.innerHTML=head+rows.map(r=>`<tr><td class="sym">${r.symbol}</td><td>${r.price}</td><td>${r.buy_zone}</td><td>${r.stop_loss}</td><td>${r.target}</td><td>${r.rsi}</td><td class="why">${r.reasons}</td></tr>`).join("");
+}
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
+  document.getElementById("meta").textContent="آخر تحديث: "+d.updated+" — عدد الأسهم المفحوصة: "+d.scanned;
+  fill("buy",d.buy);fill("sell",d.sell);
+}).catch(()=>{document.getElementById("meta").textContent="لا توجد بيانات بعد. شغّل البوت من تبويب Actions أولًا."});
+</script>
+</body>
+</html>
